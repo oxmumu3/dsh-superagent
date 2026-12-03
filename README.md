@@ -1,5 +1,9 @@
 # Super Agent (@oxmumu3/dsh-superagent)
 
+[![npm](https://img.shields.io/npm/v/@oxmumu3/dsh-superagent?style=flat-square&color=cb3837)](https://www.npmjs.com/package/@oxmumu3/dsh-superagent)
+[![GitHub stars](https://img.shields.io/github/stars/oxmumu3/dsh-superagent?style=flat-square&color=eab308)](https://github.com/oxmumu3/dsh-superagent/stargazers)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
+
 **DeepSeek Harness 原生智能任务总管：你只管用大白话甩需求和最后拍板，中间的拆卡、找目录、并发施工和交活汇总全交给它。**
 
 > 作者：`牛村木木山 <157776623+oxmumu3@users.noreply.github.com>` · 协议：`MIT` · 适用宿主：`DeepSeek Harness >=0.2.2-rc.2 <0.3.0`（macOS）  
@@ -77,3 +81,25 @@ node scripts/build-preview-package.mjs --out dist
 [MIT](LICENSE) · 版权归牛村木木山。
 
 </details>
+
+---
+
+## 更新日志、问题反馈与支持
+
+- **更新日志与安装包**：查看 [GitHub Releases](https://github.com/oxmumu3/dsh-superagent/releases)
+- **问题排查与功能建议**：欢迎附环境版本与最小复现到 [GitHub Issues](https://github.com/oxmumu3/dsh-superagent/issues) 留言
+- **收藏关注**：如果这个项目帮到了你，欢迎点右上角 **Star** 收藏，方便后续追踪更新
+
+## oxmumu3 · DSH 生态开源矩阵
+
+| 项目 | 定位 | 核心能力 |
+| :--- | :--- | :--- |
+| **DSH Dot（桌面 + 手机桥）** | [`oxmumu3/dsh-project-companion`](https://github.com/oxmumu3/dsh-project-companion) | 私人参谋与项目助手：今天首屏、原生会话推进、微信/iOS/Android 全端同步 |
+| **发现好插件** | [`oxmumu3/dsh-plugin-finder`](https://github.com/oxmumu3/dsh-plugin-finder) | 按任务目标拼装 14,000+ 社区插件，缺口自动带避坑经验进创造模式补齐 |
+| **Dot 记忆总线** | [`oxmumu3/dot-memory`](https://github.com/oxmumu3/dot-memory) | 跨 6 端本机 Agent（Claude/Codex/Antigravity/DSH 等）共享 4KB 活体记忆与实体 Wiki |
+| **乐乐家庭助手** | [`oxmumu3/dsh-family-assistant`](https://github.com/oxmumu3/dsh-family-assistant) | 让爸妈在微信里各自拥有专属助手，统一工作台看顾提醒与每日简报 |
+| **AI 分身工作台** | [`oxmumu3/ai-twin-starter`](https://github.com/oxmumu3/ai-twin-starter) | 把本机项目与经验提炼成可控数字分身，支持网页扫码体验与敏感越权拦截 |
+| **顺带私教** | [`oxmumu3/dsh-incidental-learn`](https://github.com/oxmumu3/dsh-incidental-learn) | 平时干活不打断，只在关键决策点顺手沉淀可复盘的经验手账 |
+| **iPhone 系统能力 MCP** | [`oxmumu3/dot-iphone-mcp`](https://github.com/oxmumu3/dot-iphone-mcp) | 零中心服务器让电脑 AI Agent 直连 iPhone 日历/提醒/健康/捷径与灵动岛审批 |
+| **DSH 插件避坑经验库** | [`oxmumu3/dsh-plugin-lessons`](https://github.com/oxmumu3/dsh-plugin-lessons) | 公开可核对的 DeepSeek Harness 插件踩坑记录与最佳实践速查库 |
+| **DSH 生态精选与客观雷达** | [`oxmumu3/dsh-ecosystem-feed`](https://github.com/oxmumu3/dsh-ecosystem-feed) | 每日自动刷新的 DeepSeek Harness 生态快照与社区精选公共信源 |
