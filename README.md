@@ -6,7 +6,7 @@
 
 **DeepSeek Harness 原生智能任务总管：你只管用大白话甩需求和最后拍板，中间的拆卡、找目录、并发施工和交活汇总全交给它。**
 
-> 作者：`牛村木木山 <157776623+oxmumu3@users.noreply.github.com>` · 协议：`MIT` · 适用宿主：`DeepSeek Harness >=0.2.2-rc.2 <0.3.0`（macOS）  
+> 作者：`牛村木木山 <157776623+oxmumu3@users.noreply.github.com>` · 协议：`MIT` · 适用宿主：`DeepSeek Harness >=0.2.2-rc.2 <0.4.0-0`（macOS）  
 > 这是一个跑在 **DeepSeek Harness 桌面端内部** 的社区开源插件，**不是** DeepSeek 官方产品，也不是脱离桌面宿主的独立命令行工具。
 
 ## 安装方式
