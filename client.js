@@ -1016,6 +1016,8 @@ window.__ModuleLoader__.load({
         form: null,
         formText: '',
         rowError: null,
+        sessionOpeningId: null,
+        sessionErrorId: null,
         busy: null,
         picker: null,
         routerOpen: false,
@@ -1041,6 +1043,7 @@ window.__ModuleLoader__.load({
       var scrollRef = React.useRef(null)
       var pickerAnchorRef = React.useRef(null)
       var nativeTargetRef = React.useRef(null)
+      var sessionOpeningRef = React.useRef(null)
       var hookWsItems = typeof props.useWorkspaces === 'function' ? props.useWorkspaces(selectWorkspaceItems) : null
       var hookWsRef = React.useRef(null)
       hookWsRef.current = hookWsItems
@@ -1513,19 +1516,41 @@ window.__ModuleLoader__.load({
         return text ? '…' + text.slice(-8) : ''
       }
 
-      function openSessionRow(card) {
+      async function openSessionRow(card) {
         var sessionId = String(card.sessionId || '')
-        var openFn = resolveOpenSession()
-        if (openFn) {
-          try {
-            var opened = openFn(sessionId)
-            if (opened && typeof opened.catch === 'function') opened.catch(function () {})
-            return
-          } catch (error) {
-            // 跳不过去就退回复制。
-          }
+        if (!sessionId || sessionOpeningRef.current) return
+        sessionOpeningRef.current = sessionId
+        patch({ sessionOpeningId: sessionId, sessionErrorId: null })
+        try {
+          var openFn = resolveOpenSession()
+          if (!openFn || await openFn(sessionId) === false) throw new Error('session unavailable')
+          patch({ sessionOpeningId: null })
+        } catch {
+          patch({ sessionOpeningId: null, sessionErrorId: sessionId })
+        } finally {
+          sessionOpeningRef.current = null
         }
-        copyWithFeedback(sessionId, '会话编号已复制：' + sessionId, '会话编号：' + sessionId)
+      }
+
+      function sessionAction(card, className) {
+        var sessionId = String(card.sessionId)
+        var failed = S.sessionErrorId === sessionId
+        var pending = S.sessionOpeningId === sessionId
+        // A missing host action may offer explicit copying. An attempted open never writes to the clipboard.
+        if (!failed && !pending && !resolveOpenSession()) {
+          return hh('button', {
+            key: 'session', type: 'button', className: className, title: sessionId,
+            onClick: function () { copyWithFeedback(sessionId, '会话编号已复制：' + sessionId, '会话编号：' + sessionId) },
+          }, '复制会话编号 ' + sessionShort8(sessionId))
+        }
+        return [
+          failed ? hh('span', { key: 'session-error', role: 'alert' }, '未能打开会话') : null,
+          hh('button', {
+            key: 'session', type: 'button', className: className, title: sessionId,
+            disabled: Boolean(S.sessionOpeningId),
+            onClick: function () { return openSessionRow(card) },
+          }, pending ? '正在打开…' : failed ? '重试打开' : '打开会话'),
+        ]
       }
 
       function modeWord(mode) {
@@ -2056,13 +2081,7 @@ window.__ModuleLoader__.load({
           ),
           hh('div', { className: 'sa2-acts' },
             card.group === 'running' && card.sessionId && card.executorKind !== 'codex-cli'
-              ? hh('button', {
-                  key: 'session',
-                  type: 'button',
-                  className: 'sa2-btn',
-                  title: card.sessionId,
-                  onClick: function () { openSessionRow(card) },
-                }, resolveOpenSession() ? '打开会话' : sessionShort8(card.sessionId))
+              ? sessionAction(card, 'sa2-btn')
               : null,
             card.worktreeBranch && (card.group === 'running' || card.stage === 'review')
               ? hh('button', {
@@ -2619,11 +2638,7 @@ window.__ModuleLoader__.load({
               ),
               hh('div', { className: 'sa2-live-card-acts' },
                 card.sessionId && card.executorKind !== 'codex-cli'
-                  ? hh('button', {
-                      type: 'button',
-                      className: 'sa2-btn small',
-                      onClick: function () { openSessionRow(card) },
-                    }, resolveOpenSession() ? '打开会话' : sessionShort8(card.sessionId))
+                  ? sessionAction(card, 'sa2-btn small')
                   : null,
                 card.worktreeBranch
                   ? hh('button', {

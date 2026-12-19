@@ -120,7 +120,7 @@ function panelTree(options = {}) {
     effect(setup) { setup() },
     get(name) {
       if (name !== 'uiWorkspace') return null
-      return options.withHost ? { openSession(id) { openedSessions.push(id) } } : null
+      return options.withHost ? { openSession(id) { openedSessions.push(id); return options.open?.(id) } } : null
     },
     slots: {
       inject(_name, register) { return register() },
@@ -143,7 +143,7 @@ function panelTree(options = {}) {
   assert.ok(text.includes('…' + realSessionId.slice(-8)), '退路显示后 8 位')
   assert.ok(!text.includes('已读'))
   const sessionButton = elementsBy(tree, item => item.props && item.props.className === 'sa2-btn'
-    && textOf(item) === '…' + realSessionId.slice(-8))[0]
+    && textOf(item) === '复制会话编号 …' + realSessionId.slice(-8))[0]
   assert.ok(sessionButton, '在跑行要有会话按钮')
   assert.equal(sessionButton.props.title, realSessionId)
   sessionButton.props.onClick()
@@ -156,7 +156,7 @@ function panelTree(options = {}) {
 {
   const { render, tree } = panelTree({ withHost: false, clipboard: 'resolve' })
   const sessionButton = elementsBy(tree, item => item.props && item.props.className === 'sa2-btn'
-    && textOf(item) === '…' + realSessionId.slice(-8))[0]
+    && textOf(item) === '复制会话编号 …' + realSessionId.slice(-8))[0]
   sessionButton.props.onClick()
   await Promise.resolve()
   await Promise.resolve()
@@ -168,7 +168,7 @@ function panelTree(options = {}) {
 {
   const { render, tree } = panelTree({ withHost: false, clipboard: 'reject' })
   const sessionButton = elementsBy(tree, item => item.props && item.props.className === 'sa2-btn'
-    && textOf(item) === '…' + realSessionId.slice(-8))[0]
+    && textOf(item) === '复制会话编号 …' + realSessionId.slice(-8))[0]
   sessionButton.props.onClick()
   await Promise.resolve()
   await Promise.resolve()
@@ -185,6 +185,40 @@ function panelTree(options = {}) {
     && textOf(item) === '打开会话')[0]
   sessionButton.props.onClick()
   assert.deepEqual(openedSessions, [realSessionId])
+}
+
+// Both host failure modes stay on the clicked card and can retry the same session.
+for (const fail of [
+  () => { throw new Error('offline') },
+  () => Promise.reject(new Error('session hidden')),
+  () => Promise.resolve(false),
+]) {
+  const { tree, render } = panelTree({
+    withHost: true, clipboard: 'resolve',
+    open: () => openedSessions.length === 1 ? fail() : Promise.resolve(),
+  })
+  const action = (root, label) => elementsBy(root, el => el.type === 'button' && textOf(el) === label)[0]
+  await action(tree, '打开会话').props.onClick()
+  const trouble = render()
+  assert.match(textOf(trouble), /未能打开会话/)
+  await action(trouble, '重试打开').props.onClick()
+  assert.deepEqual(openedSessions, [realSessionId, realSessionId])
+  assert.ok(!textOf(render()).includes('未能打开会话'))
+  assert.deepEqual(clipboardWrites, [])
+}
+{
+  let resolve
+  const { tree, render } = panelTree({
+    withHost: true, open: () => new Promise(done => { resolve = done }),
+  })
+  const start = elementsBy(tree, el => el.type === 'button' && textOf(el) === '打开会话')[0]
+  const pending = start.props.onClick()
+  start.props.onClick()
+  assert.equal(openedSessions.length, 1)
+  assert.equal(elementsBy(render(), el => el.type === 'button' && textOf(el) === '正在打开…')[0].props.disabled, true)
+  resolve()
+  await pending
+  assert.match(textOf(render()), /打开会话/)
 }
 
 // 4b. uiWorkspace 在 apply(ctx) 之后才挂上：渲染与点击时通过 ctx.get('uiWorkspace', false) 懒查仍能打开会话。

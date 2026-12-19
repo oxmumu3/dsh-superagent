@@ -1,6 +1,6 @@
 {
   "name": "@oxmumu3/dsh-superagent",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "private": false,
   "description": "DeepSeek Harness 原生智能任务总管：一句话 AI 拆单分诊、Codex Git Worktree 并发派工、驾驶舱/选题仓库双视图与证据验收闭环",
   "type": "module",
